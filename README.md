@@ -29,7 +29,15 @@ cd eidip-group-mock-exam
 ./gradlew round1        # Windows: gradlew.bat round1
 ```
 
-The first run downloads Gradle and JUnit. You should see `BUILD SUCCESSFUL` and many `FAILED` lines. That is correct, because nothing is solved yet. If you get past this point, your setup is fine.
+The first run downloads Gradle and JUnit (and JDK 25, if you don't have it). You should see `BUILD SUCCESSFUL` and many `FAILED` lines. That is correct, because nothing is solved yet. If you get past this point, your setup is fine.
+
+### IntelliJ IDEA
+
+1. **File → Open**, select the repo folder (or its `build.gradle`) and choose **Open as Project**. Trust the project and wait until the Gradle sync finishes.
+2. The run menu at the top right now has **Round 1** and **Round 2**. Press the green ▶ to run the tests. Each test shows up with its points.
+3. The task classes such as `Igloo` or `IceLists` have no `main` method, so there is nothing to run in them directly. To try your code by hand, open `src/eidip/Playground.java` and click the ▶ next to `main`.
+
+If IntelliJ shows red package names or "Could not find or load main class", the project was opened as a plain folder. Close it, delete the `.idea` folder, and open it again as a Gradle project. If it complains about the JDK, set **Settings → Build, Execution, Deployment → Build Tools → Gradle → Gradle JVM** to a JDK 17 or newer.
 
 ## During a round
 
