@@ -8,11 +8,12 @@ public class Build extends Command {
 
     @Override
     public boolean apply(Igloo igloo) {
-        throw new UnsupportedOperationException("TODO: Build.apply");
+        igloo.addBlocks(amount);
+        return true;
     }
 
     @Override
     public void undo(Igloo igloo) {
-        throw new UnsupportedOperationException("TODO: Build.undo");
+        igloo.removeBlocks(amount);
     }
 }

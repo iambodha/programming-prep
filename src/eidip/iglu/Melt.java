@@ -8,11 +8,15 @@ public class Melt extends Command {
 
     @Override
     public boolean apply(Igloo igloo) {
-        throw new UnsupportedOperationException("TODO: Melt.apply");
+        if (igloo.blocks() < amount) {
+            return false;
+        }
+        igloo.removeBlocks(amount);
+        return true;
     }
 
     @Override
     public void undo(Igloo igloo) {
-        throw new UnsupportedOperationException("TODO: Melt.undo");
+        igloo.addBlocks(amount);
     }
 }

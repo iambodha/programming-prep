@@ -26,15 +26,55 @@ public final class Order {
 
     /** 2a · Price of this order in cents. */
     public int totalCents() {
-        throw new UnsupportedOperationException("TODO: totalCents");
+        return pieces * fish.centsPerPiece();
     }
 
     /** 2b · Parses a line like {@code "Pingu;SALMON;2"}. Returns null for invalid input. */
     public static Order parse(String line) {
-        throw new UnsupportedOperationException("TODO: parse");
+        if (line == null) {
+            return null;
+        }
+        String[] fields = line.split(";", -1);
+        if (fields.length != 3) {
+            return null;
+        }
+        String customer = fields[0].trim();
+        if (customer.isEmpty()) {
+            return null;
+        }
+        Fish fish = null;
+        for (Fish f : Fish.values()) {
+            if (f.name().equalsIgnoreCase(fields[1].trim())) {
+                fish = f;
+            }
+        }
+        if (fish == null) {
+            return null;
+        }
+        int pieces;
+        try {
+            pieces = Integer.parseInt(fields[2].trim());
+        } catch (NumberFormatException e) {
+            return null;
+        }
+        if (pieces < 1 || pieces > 99) {
+            return null;
+        }
+        return new Order(customer, fish, pieces);
     }
 
-    // 2c · TODO: override equals and hashCode.
+    @Override
+    public boolean equals(Object other) {
+        if (!(other instanceof Order o)) {
+            return false;
+        }
+        return customer.equals(o.customer) && fish == o.fish && pieces == o.pieces;
+    }
+
+    @Override
+    public int hashCode() {
+        return 31 * (31 * customer.hashCode() + fish.hashCode()) + pieces;
+    }
 
     @Override
     public String toString() {

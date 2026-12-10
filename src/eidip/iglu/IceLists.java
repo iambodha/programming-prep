@@ -12,7 +12,10 @@ public final class IceLists {
 
     /** 2a · Number of floes whose {@code info} is strictly greater than {@code limit}. */
     public static int countAbove(Floe l, int limit) {
-        throw new UnsupportedOperationException("TODO: countAbove");
+        if (l == null) {
+            return 0;
+        }
+        return (l.info > limit ? 1 : 0) + countAbove(l.next, limit);
     }
 
     /**
@@ -21,7 +24,11 @@ public final class IceLists {
      * nodes only.
      */
     public static Floe withoutAbove(Floe l, int limit) {
-        throw new UnsupportedOperationException("TODO: withoutAbove");
+        if (l == null) {
+            return null;
+        }
+        Floe rest = withoutAbove(l.next, limit);
+        return l.info <= limit ? new Floe(l.info, rest) : rest;
     }
 
     /**
@@ -29,6 +36,19 @@ public final class IceLists {
      * may be changed and the result consists of new nodes only.
      */
     public static Floe mergeSorted(Floe a, Floe b) {
-        throw new UnsupportedOperationException("TODO: mergeSorted");
+        if (a == null) {
+            return copy(b);
+        }
+        if (b == null) {
+            return copy(a);
+        }
+        if (a.info <= b.info) {
+            return new Floe(a.info, mergeSorted(a.next, b));
+        }
+        return new Floe(b.info, mergeSorted(a, b.next));
+    }
+
+    private static Floe copy(Floe l) {
+        return l == null ? null : new Floe(l.info, copy(l.next));
     }
 }

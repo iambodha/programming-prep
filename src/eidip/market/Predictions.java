@@ -13,14 +13,14 @@ public final class Predictions {
     }
 
     // Q1 · Wrappers: equals vs. ==
-    public static final String Q1 = "";
+    public static final String Q1 = "true false true";
 
     // Q2 · Lambdas and captured variables
-    public static final String Q2 = "";
+    public static final String Q2 = "error 2";
 
     // Q3 · Set.add and TreeSet
-    public static final String Q3 = "";
+    public static final String Q3 = "true false [a, b]";
 
     // Q4 · Immutable strings vs. StringBuilder
-    public static final String Q4 = "";
+    public static final String Q4 = "ice iceberg ice!";
 }

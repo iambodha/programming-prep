@@ -5,23 +5,52 @@ package eidip.iglu;
  * (Stapel, LIFO). Do not use classes from java.util.
  */
 public class History {
+    private final Igloo igloo;
+    private Command[] stack;
+    private int size;
+
     public History(Igloo igloo) {
-        // TODO: store the igloo, create an empty stack with capacity 2.
+        this.igloo = igloo;
+        this.stack = new Command[2];
     }
 
     public boolean execute(Command command) {
-        throw new UnsupportedOperationException("TODO: execute");
+        if (command == null || !command.apply(igloo)) {
+            return false;
+        }
+        if (size == stack.length) {
+            resize(2 * stack.length);
+        }
+        stack[size++] = command;
+        return true;
     }
 
     public boolean undo() {
-        throw new UnsupportedOperationException("TODO: undo");
+        if (size == 0) {
+            return false;
+        }
+        Command top = stack[--size];
+        stack[size] = null;
+        top.undo(igloo);
+        if (stack.length > 4 && size <= stack.length / 4) {
+            resize(stack.length / 2);
+        }
+        return true;
     }
 
     public int size() {
-        throw new UnsupportedOperationException("TODO: size");
+        return size;
     }
 
     public int capacity() {
-        throw new UnsupportedOperationException("TODO: capacity");
+        return stack.length;
+    }
+
+    private void resize(int capacity) {
+        Command[] b = new Command[capacity];
+        for (int i = 0; i < size; i++) {
+            b[i] = stack[i];
+        }
+        stack = b;
     }
 }

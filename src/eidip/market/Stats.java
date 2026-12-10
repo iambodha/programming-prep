@@ -1,5 +1,6 @@
 package eidip.market;
 
+import java.util.HashMap;
 import java.util.Map;
 import java.util.function.Function;
 
@@ -15,6 +16,11 @@ public final class Stats {
     public static <T, K> Map<K, Integer> sumBy(Iterable<T> items,
                                               Function<? super T, ? extends K> key,
                                               Function<? super T, Integer> amount) {
-        throw new UnsupportedOperationException("TODO: sumBy");
+        Map<K, Integer> result = new HashMap<>();
+        for (T item : items) {
+            K k = key.apply(item);
+            result.put(k, result.getOrDefault(k, 0) + amount.apply(item));
+        }
+        return result;
     }
 }
