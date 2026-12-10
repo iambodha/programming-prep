@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Iglu & Fischmarkt · Review</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fira+Mono:wght@400;500&family=Fira+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #1c2a48;
+    --blue: #3070b3;
+    --ink: #2b2f36;
+    --muted: #7a808a;
+    --code-bg: #f3f4f6;
+    --kw: #5b2a86;
+    --rule: #d9dde3;
+    --done: #a9b8cf;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: #20242b; height: 100%; }
+  body { font-family: "Fira Sans", "Avenir Next", "Helvetica Neue", sans-serif; color: var(--ink); overflow: hidden; }
+
+  .deck { position: absolute; left: 50%; top: 50%; width: 1280px; height: 720px; transform-origin: center; }
+  .slide {
+    position: absolute; inset: 0; background: #fff; padding: 112px 128px 72px;
+    display: none; flex-direction: column;
+  }
+  .slide.on { display: flex; }
+
+  /* the session bar: 45 · 15 · 45 · 15, always at the top edge */
+  .bar { position: absolute; top: 0; left: 0; right: 0; height: 8px; display: flex; gap: 4px; }
+  .bar i { display: block; height: 100%; background: var(--rule); }
+  .bar i:nth-child(odd) { flex: 45; }
+  .bar i:nth-child(even) { flex: 15; }
+  .bar i.done { background: var(--done); }
+  .bar i.now { background: var(--blue); }
+
+  .foot {
+    position: absolute; left: 128px; right: 128px; bottom: 30px;
+    display: flex; justify-content: space-between; font-size: 17px; color: var(--muted); font-weight: 300;
+  }
+
+  h2 { font-size: 40px; font-weight: 700; color: var(--navy); letter-spacing: -0.2px; margin-bottom: 36px; }
+  h2 .tag { color: var(--blue); font-weight: 600; margin-right: 18px; }
+  p.line { font-size: 26px; line-height: 1.35; margin-top: 28px; max-width: 960px; }
+
+  pre {
+    font-family: "Fira Mono", Menlo, monospace; font-size: 21px; line-height: 1.5;
+    background: var(--code-bg); color: #34495e; padding: 18px 22px; white-space: pre;
+  }
+  pre.tight { font-size: 19px; line-height: 1.45; padding: 14px 22px; }
+  pre b { color: var(--kw); font-weight: 500; }
+  pre em { font-style: normal; color: var(--blue); }
+  pre .dim { color: #9aa1ab; }
+  code { font-family: "Fira Mono", Menlo, monospace; font-size: 0.92em; color: #34495e; }
+
+  /* cover */
+  .cover { justify-content: center; }
+  .cover h1 { font-size: 150px; line-height: 0.95; font-weight: 700; color: var(--navy); letter-spacing: -3px; }
+  .cover h1 span { display: block; color: var(--blue); }
+
+  /* format */
+  .format { justify-content: center; }
+  .plan { display: flex; gap: 10px; height: 230px; align-items: stretch; }
+  .plan div { display: flex; flex-direction: column; justify-content: flex-end; padding: 22px 24px; color: #fff; }
+  .plan .work { flex: 45; background: var(--navy); }
+  .plan .talk { flex: 15; background: var(--blue); }
+  .plan strong { font-size: 76px; font-weight: 700; line-height: 1; }
+  .plan span { font-size: 22px; margin-top: 10px; font-weight: 400; }
+  .plan-under { display: flex; gap: 10px; margin-top: 18px; font-size: 22px; color: var(--muted); }
+  .plan-under div:nth-child(odd) { flex: 45; }
+  .plan-under div:nth-child(even) { flex: 15; }
+
+  /* section opener */
+  .opener { justify-content: flex-end; padding-bottom: 120px; }
+  .opener .num { font-size: 26px; color: var(--blue); font-weight: 600; letter-spacing: 1px; }
+  .opener h1 { font-size: 120px; font-weight: 700; color: var(--navy); line-height: 1; margin-top: 10px; letter-spacing: -2px; }
+
+  /* prediction answers */
+  .answers { display: grid; grid-template-columns: 70px 330px 1fr; row-gap: 30px; align-items: baseline; }
+  .answers .q { font-size: 24px; color: var(--blue); font-weight: 600; }
+  .answers .a { font-family: "Fira Mono", Menlo, monospace; font-size: 34px; color: var(--navy); font-weight: 500; }
+  .answers .why { font-size: 23px; line-height: 1.35; color: var(--ink); }
+  .answers.wide { grid-template-columns: 70px 400px 1fr; }
+  .answers.wide .a { font-size: 30px; }
+
+  .big-answer { font-family: "Fira Mono", Menlo, monospace; font-size: 64px; color: var(--navy); font-weight: 500; margin: -6px 0 26px; }
+
+  /* capacity chart */
+  .cap { display: flex; align-items: flex-end; gap: 10px; height: 300px; margin-top: 8px; }
+  .cap .col { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; }
+  .cap .box { width: 100%; background: var(--code-bg); position: relative; border-top: 3px solid var(--navy); }
+  .cap .fill { position: absolute; left: 0; right: 0; bottom: 0; background: var(--done); }
+  .cap .col.change .box { border-top-color: var(--blue); }
+  .cap .col.change .fill { background: var(--blue); }
+  .cap .n { font-family: "Fira Mono", Menlo, monospace; font-size: 17px; color: var(--muted); margin-top: 8px; }
+  .cap .c { font-family: "Fira Mono", Menlo, monospace; font-size: 16px; color: var(--navy); margin-bottom: 6px; }
+  .cap-legend { display: flex; justify-content: space-between; font-size: 20px; color: var(--muted); margin-top: 14px; }
+
+  /* mystery */
+  .mystery { justify-content: center; align-items: center; }
+  .mystery .qm { font-size: 440px; line-height: 1; font-weight: 700; color: var(--navy); }
+
+  @media print {
+    @page { size: 1280px 720px; margin: 0; }
+    html, body { background: #fff; overflow: visible; height: auto; }
+    .deck { position: static; transform: none !important; }
+    .slide { display: flex !important; position: relative; width: 1280px; height: 720px; page-break-after: always; break-after: page; }
+  }
+</style>
+</head>
+<body>
+<div class="deck" id="deck">
+
+<!-- 1 · cover -->
+<section class="slide cover" data-phase="0">
+  <h1>Cry,<span>but don’t cry.</span></h1>
+</section>
+
+<!-- 2 · format -->
+<section class="slide format" data-phase="0">
+  <h2>Two hours</h2>
+  <div class="plan">
+    <div class="work"><strong>45</strong><span>Iglu · alone</span></div>
+    <div class="talk"><strong>15</strong><span>together</span></div>
+    <div class="work"><strong>45</strong><span>Fischmarkt · alone</span></div>
+    <div class="talk"><strong>15</strong><span>together</span></div>
+  </div>
+  <div class="plan-under">
+    <div><code>./gradlew round1</code></div><div></div>
+    <div><code>./gradlew round2</code></div><div></div>
+  </div>
+</section>
+
+<!-- 3 · opener round 1 -->
+<section class="slide opener" data-phase="2">
+  <div class="num">SOLUTION 1</div>
+  <h1>Iglu</h1>
+</section>
+
+<!-- 4 · Q1 -->
+<section class="slide" data-phase="2">
+  <h2><span class="tag">Q1</span>Constructor order</h2>
+  <div class="big-answer">B0 B2 1 1</div>
+<pre><span class="dim">new B()</span>            A.x = 0   B.x = 0
+<span class="dim">A's initializer</span>    A.x = 1
+<span class="dim">A() calls show()</span>   <b>B</b>.show() reads B.x       <em>→ B0</em>
+<span class="dim">B's initializer</span>    B.x = 2
+<span class="dim">B() calls show()</span>                            <em>→ B2</em>
+<span class="dim">a.x, a.get()</span>       static type A, A's field    <em>→ 1 1</em></pre>
+  <p class="line">Methods bind at runtime. Fields don’t.</p>
+</section>
+
+<!-- 5 · Q2–Q4 -->
+<section class="slide" data-phase="2">
+  <h2>Q2 to Q4</h2>
+  <div class="answers">
+    <div class="q">Q2</div><div class="a">QP QP QQ</div>
+    <div class="why">The compiler picks <code>m(P)</code> or <code>m(Q)</code> from static types. The runtime only picks whose body.</div>
+    <div class="q">Q3</div><div class="a">9 1</div>
+    <div class="why"><code>a</code> is a copy of the reference, <code>n</code> a copy of the int.</div>
+    <div class="q">Q4</div><div class="a">98cb</div>
+    <div class="why"><code>'a' + 1</code> is an int. <code>c += 2</code> casts back to char.</div>
+  </div>
+</section>
+
+<!-- 6 · 2a 2b -->
+<section class="slide" data-phase="2">
+  <h2><span class="tag">2a 2b</span>One shape for every list method</h2>
+<pre>countAbove(l, limit)
+    <b>if</b> l == null:  <b>return</b> 0
+    <b>return</b> (l.info > limit ? 1 : 0) + countAbove(l.next, limit)
+
+withoutAbove(l, limit)
+    <b>if</b> l == null:  <b>return</b> null
+    rest = withoutAbove(l.next, limit)
+    <b>if</b> l.info <= limit:  <b>return new</b> Floe(l.info, rest)
+    <b>return</b> rest</pre>
+  <p class="line">Base case, recurse on <code>next</code>, use what comes back. Never assign <code>l.next</code>.</p>
+</section>
+
+<!-- 7 · 2c -->
+<section class="slide" data-phase="2">
+  <h2><span class="tag">2c</span>mergeSorted</h2>
+<pre>mergeSorted(a, b)
+    <b>if</b> a == null:  <b>return</b> copy(b)
+    <b>if</b> b == null:  <b>return</b> copy(a)
+    <b>if</b> a.info <= b.info:
+        <b>return new</b> Floe(a.info, mergeSorted(a.next, b))
+    <b>return new</b> Floe(b.info, mergeSorted(a, b.next))</pre>
+  <p class="line">Returning <code>b</code> itself gives the right numbers on the wrong nodes.</p>
+</section>
+
+<!-- 8 · 3a -->
+<section class="slide" data-phase="2">
+  <h2><span class="tag">3a</span>Build and Melt</h2>
+<pre>Build.apply(igloo)
+    igloo.addBlocks(amount);  <b>return</b> true
+
+Melt.apply(igloo)
+    <b>if</b> igloo.blocks() < amount:  <b>return</b> false
+    igloo.removeBlocks(amount);  <b>return</b> true</pre>
+  <p class="line">Check first. A failed command leaves the igloo alone.</p>
+</section>
+
+<!-- 9 · 3b -->
+<section class="slide" data-phase="2">
+  <h2><span class="tag">3b</span>History</h2>
+<pre>execute(c)
+    <b>if</b> c == null || !c.apply(igloo):  <b>return</b> false
+    <b>if</b> size == length:  resize(2 · length)
+    stack[size++] = c;  <b>return</b> true
+
+undo()
+    <b>if</b> size == 0:  <b>return</b> false
+    top = stack[--size];  stack[size] = null;  top.undo(igloo)
+    <b>if</b> length > 4 && size <= length / 4:  resize(length / 2)
+    <b>return</b> true</pre>
+  <p class="line">History never asks which command it holds.</p>
+</section>
+
+<!-- 9 · capacity -->
+<section class="slide" data-phase="2">
+  <h2><span class="tag">3b</span>Grow when full, shrink at a quarter</h2>
+  <div class="cap" id="cap"></div>
+  <div class="cap-legend"><span>9 × execute</span><span>9 × undo</span></div>
+</section>
+
+<!-- 10 · opener round 2 -->
+<section class="slide opener" data-phase="4">
+  <div class="num">SOLUTION 2</div>
+  <h1>Fischmarkt</h1>
+</section>
+
+<!-- 11 · predictions 2 -->
+<section class="slide" data-phase="4">
+  <h2>Q1 to Q4</h2>
+  <div class="answers wide">
+    <div class="q">Q1</div><div class="a">true false true</div>
+    <div class="why"><code>Integer.equals</code> checks the type too. <code>x == 42</code> unboxes.</div>
+    <div class="q">Q2</div><div class="a">error 2</div>
+    <div class="why"><code>limit</code> is reassigned, so the lambda can’t capture it.</div>
+    <div class="q">Q3</div><div class="a">true false [a, b]</div>
+    <div class="why"><code>add</code> returns a boolean. A TreeSet prints sorted.</div>
+    <div class="q">Q4</div><div class="a">ice iceberg ice!</div>
+    <div class="why"><code>toUpperCase</code> makes a new String. <code>append</code> changes the builder.</div>
+  </div>
+</section>
+
+<!-- 12 · parse -->
+<section class="slide" data-phase="4">
+  <h2><span class="tag">2b</span>parse: one rule, one early return</h2>
+<pre class="tight">parse(line)
+    <b>if</b> line == null:  <b>return</b> null
+    f = line.split(";", <em>-1</em>)
+    <b>if</b> f.length != 3:  <b>return</b> null
+    customer = f[0].trim()
+    <b>if</b> customer.isEmpty():  <b>return</b> null
+    fish = the Fish named f[1].trim(), ignoring case
+    <b>if</b> no such fish:  <b>return</b> null
+    <b>try</b>    pieces = parseInt(f[2].trim())
+    <b>catch</b>  NumberFormatException:  <b>return</b> null
+    <b>if</b> pieces < 1 || pieces > 99:  <b>return</b> null
+    <b>return new</b> Order(customer, fish, pieces)</pre>
+  <p class="line">Without <code>-1</code>, <code>"Pingu;SALMON;2;"</code> has three fields.</p>
+</section>
+
+<!-- 13 · equals hashCode -->
+<section class="slide" data-phase="4">
+  <h2><span class="tag">2c</span>equals and hashCode</h2>
+<pre>equals(other)
+    <b>if</b> !(other <b>instanceof</b> Order o):  <b>return</b> false
+    <b>return</b> customer.<em>equals</em>(o.customer) && fish == o.fish && pieces == o.pieces
+
+hashCode()
+    <b>return</b> 31 · (31 · customer.hashCode() + fish.hashCode()) + pieces</pre>
+  <p class="line">Equal orders need equal hash codes, or the HashSet looks in the wrong bucket.</p>
+</section>
+
+<!-- 14 · sumBy -->
+<section class="slide" data-phase="4">
+  <h2><span class="tag">3</span>sumBy</h2>
+<pre>sumBy(items, key, amount)
+    result = <b>new</b> HashMap&lt;K, Integer&gt;()
+    <b>for</b> item : items
+        k = key.apply(item)
+        result.put(k, result.<em>getOrDefault(k, 0)</em> + amount.apply(item))
+    <b>return</b> result</pre>
+  <p class="line"><code>result.get(k) + …</code> unboxes <code>null</code> on the first item of every group.</p>
+</section>
+
+<!-- 15 · Market -->
+<section class="slide" data-phase="4">
+  <h2><span class="tag">4</span>Market</h2>
+<pre class="tight">orders = <b>new</b> HashSet&lt;Order&gt;()
+
+add(o)                 <b>return</b> o != null && orders.add(o)
+revenueByCustomer()    <b>return new</b> <em>TreeMap</em>&lt;&gt;(sumBy(orders, customer, totalCents))
+ranking()              names = keys of revenue
+                       sort by revenue high → low, <b>then</b> name a → z
+select(p)              <b>new</b> list of every o <b>in</b> orders with p.test(o)</pre>
+  <p class="line"><code>Set.add</code> already tells you it was a duplicate.</p>
+</section>
+
+<!-- 16 · mystery -->
+<section class="slide mystery" data-phase="4">
+  <div class="qm">?</div>
+</section>
+
+</div>
+
+<script>
+  const slides = [...document.querySelectorAll('.slide')];
+
+  slides.forEach((s, i) => {
+    const phase = +s.dataset.phase;
+    const bar = document.createElement('div');
+    bar.className = 'bar';
+    for (let k = 1; k <= 4; k++) {
+      const seg = document.createElement('i');
+      if (k < phase) seg.className = 'done';
+      if (k === phase) seg.className = 'now';
+      bar.appendChild(seg);
+    }
+    s.prepend(bar);
+    if (i > 0) {
+      const foot = document.createElement('div');
+      foot.className = 'foot';
+      foot.innerHTML = '<span>EiDiP mock exam · Iglu & Fischmarkt</span><span>' + (i + 1) + '</span>';
+      s.appendChild(foot);
+    }
+  });
+
+  // capacity chart: size and capacity after each operation, from the History tests
+  const steps = [];
+  let size = 0, cap = 2;
+  for (let i = 0; i < 9; i++) { const before = cap; if (size === cap) cap *= 2; size++; steps.push([size, cap, cap !== before]); }
+  for (let i = 0; i < 9; i++) { const before = cap; size--; if (cap > 4 && size <= cap / 4) cap /= 2; steps.push([size, cap, cap !== before]); }
+  const chart = document.getElementById('cap');
+  steps.forEach(([s, c, changed]) => {
+    const h = c / 16 * 100;
+    chart.insertAdjacentHTML('beforeend',
+      `<div class="col${changed ? ' change' : ''}"><div class="c">${changed ? c : ''}</div>` +
+      `<div class="box" style="height:${h}%"><div class="fill" style="height:${s / c * 100}%"></div></div>` +
+      `<div class="n">${s}</div></div>`);
+  });
+
+  let cur = Math.max(0, Math.min(slides.length - 1, (parseInt(location.hash.slice(1)) || 1) - 1));
+  function show(n) {
+    cur = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((s, i) => s.classList.toggle('on', i === cur));
+    history.replaceState(null, '', '#' + (cur + 1));
+  }
+  function fit() {
+    const k = Math.min(innerWidth / 1280, innerHeight / 720);
+    document.getElementById('deck').style.transform = `translate(-50%, -50%) scale(${k})`;
+  }
+  addEventListener('keydown', e => {
+    if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(e.key)) show(cur + 1);
+    if (['ArrowLeft', 'PageUp', 'Backspace'].includes(e.key)) show(cur - 1);
+    if (e.key === 'Home') show(0);
+    if (e.key === 'End') show(slides.length - 1);
+  });
+  addEventListener('click', e => show(cur + (e.clientX > innerWidth / 3 ? 1 : -1)));
+  addEventListener('resize', fit);
+  fit();
+  show(cur);
+</script>
+</body>
+</html>
