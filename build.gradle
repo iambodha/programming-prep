@@ -1,0 +1,55 @@
+plugins {
+    id 'java'
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    testImplementation platform('org.junit:junit-bom:5.12.2')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(25)
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+sourceSets {
+    main.java.srcDirs = ['src']
+    test.java.srcDirs = ['test']
+}
+
+def configureRound = { Test task, String pattern ->
+    task.group = 'mock exam'
+    task.testClassesDirs = sourceSets.test.output.classesDirs
+    task.classpath = sourceSets.test.runtimeClasspath
+    task.useJUnitPlatform()
+    task.ignoreFailures = true
+    task.outputs.upToDateWhen { false }
+    task.filter { includeTestsMatching pattern }
+    task.testLogging {
+        events 'passed', 'failed'
+        exceptionFormat = 'full'
+        showStackTraces = false
+    }
+}
+
+tasks.named('test', Test) { configureRound(it, 'eidip.*') }
+
+tasks.register('round1', Test) {
+    description = 'Runs the public tests for Round 1 (Iglu).'
+    configureRound(it, 'eidip.iglu.*')
+}
+
+tasks.register('round2', Test) {
+    description = 'Runs the public tests for Round 2 (Fischmarkt).'
+    configureRound(it, 'eidip.market.*')
+}
