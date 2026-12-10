@@ -40,7 +40,7 @@ The first run downloads Gradle and JUnit. You should see `BUILD SUCCESSFUL` and 
    ./gradlew round1     # or: ./gradlew round2
    ```
 
-   Every test name shows its points, e.g. `2b withoutAbove keeps order and builds a new list (6 P.) PASSED`. Add up the points of the tests that pass to get your score.
+   Every test name shows its points, e.g. `2b withoutAbove keeps order and builds a new list (6 P.) PASSED`. Add up the points of the tests that pass to get your score. A test with several sub-cases (such as `2b parse rejects invalid lines`) only counts once all of its cases pass.
 3. **Prediction questions:** solve them on paper and write the exact output into `Predictions.java`. Don't run the snippets. The tests only tell you whether your answer is right. They never show the answer.
 
 ### Rules for a realistic run
